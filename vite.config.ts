@@ -19,8 +19,8 @@ export default defineConfig({
         scope: '/alon-10k/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#07140f',
-        theme_color: '#0f3d2e',
+        background_color: '#0b0f14',
+        theme_color: '#0b0f14',
         icons: [
           {
             src: 'icons/icon-192.png',

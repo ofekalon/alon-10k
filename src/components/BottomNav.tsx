@@ -13,12 +13,19 @@ interface Props {
 }
 
 export function BottomNav({ current, onGo }: Props) {
-  const active = current === 'week' ? 'plan' : current === 'exercise' ? 'library' : current === 'settings' || current === 'safety' || current === 'tests' || current === 'comeback' ? 'progress' : current
+  const active =
+    current === 'week'
+      ? 'plan'
+      : current === 'exercise'
+        ? 'library'
+        : current === 'settings' || current === 'safety' || current === 'tests' || current === 'comeback'
+          ? 'progress'
+          : current
   return (
     <nav className="nav">
       {TABS.map((t) => (
         <button key={t.id} className={active === t.id ? 'active' : ''} onClick={() => onGo(t.id)}>
-          <span>{t.icon}</span>
+          <span className="nav-icon">{t.icon}</span>
           {t.he}
         </button>
       ))}

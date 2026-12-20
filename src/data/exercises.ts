@@ -1,4 +1,5 @@
 import type { Exercise, Pattern } from '../types'
+import { YOUTUBE_IDS } from './youtube'
 
 const LADDERS: Record<string, string[]> = {
   push: [
@@ -224,6 +225,12 @@ export const DEFAULT_PROGRESS: Record<string, string> = {
   glute_med: 'clamshell',
   core: 'core_plank_knee',
   balance: 'bal_single_support',
+}
+
+export function youtubeIdFor(id: string): string {
+  const vid = YOUTUBE_IDS[id]
+  if (!vid) throw new Error(`Missing YouTube demo for ${id}`)
+  return vid
 }
 
 export function getExercise(id: string): Exercise {

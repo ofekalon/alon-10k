@@ -13,7 +13,7 @@ import { ProgressScreen } from './screens/Progress'
 import { SettingsScreen } from './screens/Settings'
 import { TodayScreen } from './screens/Today'
 import { WorkoutScreen } from './screens/Workout'
-import type { ActiveWorkout, AppState, CheckInPost, CheckInPre, ScreenId } from './types'
+import type { ActiveWorkout, AppState, CheckInPost, CheckInPre, ScreenId, WorkoutMode } from './types'
 
 function parseHash(): { screen: ScreenId; week: number | null; exerciseId: string | null } {
   const raw = location.hash.replace(/^#\/?/, '')
@@ -33,6 +33,7 @@ export default function App() {
   const [route, setRoute] = useState(parseHash)
   const [workout, setWorkout] = useState<ActiveWorkout | null>(null)
   const [pre, setPre] = useState<CheckInPre | undefined>()
+  const [finishedParts, setFinishedParts] = useState<{ runDone: boolean; homeDone: boolean }>({ runDone: false, homeDone: false })
   const cheer = useMemo(() => CHEERS[Math.floor(Math.random() * CHEERS.length)] ?? CHEERS[0], [route.screen])
 
   useEffect(() => {
@@ -55,12 +56,13 @@ export default function App() {
   const plannedRun = day.kind === 'run_L' ? mainRunSeconds(getWeek(week).runs.run_L) : 0
   const spike = day.kind === 'run_L' ? spikeWarning(state, plannedRun) : null
 
-  function start(min: boolean) {
+  function start(min: boolean, mode: WorkoutMode) {
     const next: ActiveWorkout = {
-      kind: min ? (day.kind.startsWith('run') ? day.kind : day.kind === 'rest' ? 'mobility' : day.kind) : day.kind === 'rest' ? 'mobility' : day.kind,
-      titleHe: min ? 'מצב יום עמוס · 10 דקות' : day.titleHe,
+      kind: min ? (mode === 'run' || day.kind.startsWith('run') ? (day.kind.startsWith('run') ? day.kind : 'run_A') : day.kind === 'rest' ? 'mobility' : day.kind) : day.kind === 'rest' ? (mode === 'run' ? 'run_A' : 'mobility') : day.kind,
+      titleHe: min ? 'מצב יום עמוס · 10 דקות' : mode === 'run' ? 'ריצה בלבד' : mode === 'home' ? 'אימון בית בלבד' : day.titleHe,
       week,
       min,
+      mode,
       startedAt: Date.now(),
     }
     setWorkout(next)
@@ -79,7 +81,10 @@ export default function App() {
       durationSec,
       pre,
       post,
-      longestRunSec: workout.kind.startsWith('run') ? durationSec : undefined,
+      longestRunSec: finishedParts.runDone ? durationSec : undefined,
+      mode: workout.mode,
+      runDone: finishedParts.runDone,
+      homeDone: finishedParts.homeDone,
     }
     setState((s) => ({ ...s, logs: [...s.logs, log], enduroYesterday: false }))
     setWorkout(null)
@@ -117,6 +122,7 @@ export default function App() {
         <TodayScreen
           state={state}
           onStart={start}
+          onMode={(mode) => setState((s) => ({ ...s, lastMode: mode }))}
           onToggleEnduro={() => setState((s) => ({ ...s, enduroYesterday: !s.enduroYesterday }))}
           onOpenWeek={() => goHash('plan', String(week))}
         />
@@ -159,7 +165,15 @@ export default function App() {
         />
       ) : null}
       {route.screen === 'workout' && workout ? (
-        <WorkoutScreen state={state} workout={workout} onFinish={() => goHash('checkin_post')} onSwapLevel={swapLevel} />
+        <WorkoutScreen
+          state={state}
+          workout={workout}
+          onFinish={(parts) => {
+            setFinishedParts(parts)
+            goHash('checkin_post')
+          }}
+          onSwapLevel={swapLevel}
+        />
       ) : null}
       {route.screen === 'checkin_post' && workout ? <PostCheckin min={workout.min} cheer={cheer} onDone={finishPost} /> : null}
       {(route.screen === 'workout' || route.screen === 'checkin_pre' || route.screen === 'checkin_post') && !workout ? (

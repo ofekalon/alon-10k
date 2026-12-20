@@ -43,6 +43,7 @@ export function defaultState(): AppState {
     enduroYesterday: false,
     lastComebackCheck: null,
     celebrated: [],
+    lastMode: 'both',
   }
 }
 
@@ -60,6 +61,7 @@ export function loadState(): AppState {
       progress: parsed.progress?.length ? parsed.progress : base.progress,
       tests: parsed.tests ?? [],
       celebrated: parsed.celebrated ?? [],
+      lastMode: parsed.lastMode ?? 'both',
     }
   } catch {
     return defaultState()

@@ -35,8 +35,11 @@ export function speakHe(text: string, enabled: boolean): void {
 }
 
 export function phaseSpeech(type: string): string {
-  if (type === 'run' || type === 'stride' || type === 'tempo') return 'מתחילים לרוץ!'
-  if (type === 'walk' || type === 'walk_fast' || type === 'cooldown') return 'עוברים להליכה'
-  if (type === 'warmup') return 'מתחילים בחימום'
+  if (type === 'run') return 'ריצה קלה. מבחן הדיבור: אפשר לדבר במשפטים.'
+  if (type === 'stride') return 'האצה קצרה. לא ספרינט מלא.'
+  if (type === 'tempo') return 'קצב בינוני. דיבור קצר בלבד.'
+  if (type === 'walk' || type === 'walk_fast') return 'הליכה להתאוששות.'
+  if (type === 'cooldown') return 'שחרור. הליכה רגועה.'
+  if (type === 'warmup') return 'חימום. הליכה נוחה.'
   return 'ממשיכים'
 }
