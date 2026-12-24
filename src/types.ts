@@ -39,6 +39,9 @@ export type AnimKind =
   | 'lunge'
 export type MusicMode = 'run' | 'strength' | 'chill'
 export type SleepQuality = 'good' | 'ok' | 'poor'
+export type WorkoutMode = 'run' | 'home' | 'both'
+export type WorkoutPart = 'run' | 'home'
+export type StepStatus = 'completed' | 'current' | 'skipped' | 'upcoming'
 export type ScreenId =
   | 'today'
   | 'plan'
@@ -69,6 +72,14 @@ export interface Exercise {
   anim: AnimKind
   youtubeQuery: string
   ladder?: string[]
+}
+
+export interface FormGuide {
+  musclesHe: string[]
+  startHe: string
+  performHe: string
+  focusHe: string
+  breathHe: string
 }
 
 export interface RunSegment {
@@ -167,6 +178,9 @@ export interface SessionLog {
   post?: CheckInPost
   intervalsCompleted?: number
   longestRunSec?: number
+  mode?: WorkoutMode
+  runDone?: boolean
+  homeDone?: boolean
 }
 
 export interface TestResult {
@@ -200,6 +214,7 @@ export interface AppState {
   enduroYesterday: boolean
   lastComebackCheck: string | null
   celebrated: string[]
+  lastMode: WorkoutMode
 }
 
 export interface TimerSegment {
@@ -217,6 +232,20 @@ export interface ActiveWorkout {
   titleHe: string
   week: number
   min: boolean
+  mode: WorkoutMode
   startedAt: number
   pre?: CheckInPre
+}
+
+export interface HomeItem {
+  exerciseId: string
+  sets: number
+}
+
+export interface QueueStep {
+  id: string
+  titleHe: string
+  subtitleHe?: string
+  part: WorkoutPart
+  status: StepStatus
 }

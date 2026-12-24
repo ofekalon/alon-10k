@@ -2,7 +2,7 @@ import { DEFAULT_PROGRESS, getExercise } from '../data/exercises'
 import { flattenRun, getWeek, mainRunSeconds } from '../data/plan'
 import { MIN10, ROUTINES } from '../data/routines'
 import { KIND_HE, SCHEDULES } from '../data/schedules'
-import type { AppState, DayPlan, SessionKind, SessionLog, Track } from '../types'
+import type { AppState, DayPlan, HomeItem, SessionKind, SessionLog, Track, WorkoutMode } from '../types'
 import { addDays, clamp, daysBetween, startOfWeekSunday, todayIso } from './dates'
 
 export function currentWeekNumber(state: AppState, today = todayIso()): number {
@@ -106,6 +106,48 @@ export function todayPlan(state: AppState, today = todayIso()): DayPlan {
 
 export function logForDate(state: AppState, date: string): SessionLog | undefined {
   return [...state.logs].reverse().find((l) => l.date === date && (l.status === 'done' || l.status === 'min'))
+}
+
+export function partsForDate(state: AppState, date: string): { run: boolean; home: boolean } {
+  const logs = state.logs.filter((l) => l.date === date && (l.status === 'done' || l.status === 'min'))
+  return {
+    run: logs.some((l) => Boolean(l.runDone) || l.mode === 'run' || l.mode === 'both' || (l.kind.startsWith('run') && l.mode !== 'home')),
+    home: logs.some((l) => Boolean(l.homeDone) || l.mode === 'home' || l.mode === 'both' || (!l.kind.startsWith('run') && l.mode !== 'run')),
+  }
+}
+
+export function defaultModeFor(kind: SessionKind): WorkoutMode {
+  if (kind.startsWith('run')) return 'both'
+  return 'home'
+}
+
+export function homeItemsFor(state: AppState, kind: SessionKind, min: boolean): HomeItem[] {
+  if (min) return MIN10.strengthIds.map((exerciseId) => ({ exerciseId, sets: 1 }))
+  if (kind.startsWith('run')) {
+    if (kind === 'run_B') return ROUTINES.routine_mobility_10.exerciseIds.map((exerciseId) => ({ exerciseId, sets: 1 }))
+    if (kind === 'run_L') {
+      return [
+        ...armorItems(state),
+        ...ROUTINES.routine_mobility_10.exerciseIds.slice(0, 4).map((exerciseId) => ({ exerciseId, sets: 1 })),
+      ]
+    }
+    return armorItems(state)
+  }
+  if (kind === 'rest' || kind === 'mobility') {
+    return ROUTINES.routine_mobility_10.exerciseIds.map((exerciseId) => ({ exerciseId, sets: 1 }))
+  }
+  return strengthItems(kind, state)
+}
+
+export function durationForMode(state: AppState, kind: SessionKind, mode: WorkoutMode, min: boolean): number {
+  if (min) return 10
+  const runMin = kind.startsWith('run')
+    ? Math.max(12, Math.round(runSegmentsFor(state, kind, false, Boolean(state.enduroYesterday)).reduce((s, x) => s + x.seconds, 0) / 60))
+    : 12
+  const homeMin = Math.max(8, homeItemsFor(state, kind, false).length * 3)
+  if (mode === 'run') return runMin
+  if (mode === 'home') return homeMin
+  return runMin + homeMin
 }
 
 export function weekLogs(state: AppState, week: number): SessionLog[] {
